@@ -8,8 +8,8 @@ import {
   X,
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useNotes } from '../context/NotesContext';
+import { useAuth } from '../context/useAuth';
+import { useNotes } from '../context/useNotes';
 import { Logo } from './Logo';
 
 export function Sidebar({ isOpen, onClose }) {

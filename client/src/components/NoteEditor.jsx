@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import Placeholder from '@tiptap/extension-placeholder';
 import Underline from '@tiptap/extension-underline';
@@ -52,15 +52,7 @@ export function NoteEditor({
     },
   });
 
-  useEffect(() => {
-    setTitle(initialTitle);
-    setCategory(initialCategory);
-    setIsFavorite(initialFavorite);
-    setContent(initialContent);
-    if (editor && editor.getHTML() !== initialContent) {
-      editor.commands.setContent(initialContent || '');
-    }
-  }, [initialTitle, initialContent, initialCategory, initialFavorite, editor]);
+  
 
   const plainText = stripHtml(content);
   const wordCount = plainText ? plainText.split(/\s+/).filter(Boolean).length : 0;

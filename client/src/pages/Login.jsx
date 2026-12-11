@@ -3,7 +3,7 @@ import { Eye, EyeOff, KeyRound, Mail, X } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Logo } from '../components/Logo';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { DEMO_CREDENTIALS } from '../services/authService';
 import { validateLoginForm } from '../utils/validation';
 

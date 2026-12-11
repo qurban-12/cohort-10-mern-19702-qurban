@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Check, Edit3, LogOut, Mail, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
-import { useAuth } from '../context/AuthContext';
-import { useNotes } from '../context/NotesContext';
+import { useAuth } from '../context/useAuth';
+import { useNotes } from '../context/useNotes';
 import { DEFAULT_AVATAR_URL } from '../services/authService';
 import { formatDate, getInitials, validateProfileForm } from '../utils/validation';
 
@@ -23,16 +23,7 @@ export function Profile() {
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      setFullName(user.fullName);
-      setEmail(user.email);
-      setRole(user.role);
-      setBio(user.bio);
-      setAvatar(user.avatar);
-      setAvatarError(false);
-    }
-  }, [user]);
+
 
   if (!user) return null;
 

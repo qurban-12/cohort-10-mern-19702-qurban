@@ -20,7 +20,8 @@ const SEED_USER = {
 };
 
 function sanitizeUser(record) {
-  const { password: _password, ...safeUser } = record;
+  const safeUser = { ...record };
+  delete safeUser.password;
   return safeUser;
 }
 

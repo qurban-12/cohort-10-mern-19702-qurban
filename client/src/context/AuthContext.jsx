@@ -1,19 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { AuthContext } from './AuthContextValue';
 import { toast } from 'react-toastify';
 import { authService } from '../services/authService';
 
-const AuthContext = createContext(undefined);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState(() => authService.getCurrentSession());
+  const [isLoading] = useState(false);
 
-  useEffect(() => {
-    const sessionUser = authService.getCurrentSession();
-    setUser(sessionUser);
-    setIsLoading(false);
-  }, []);
-
+  
   const login = useCallback(async (payload) => {
     const loggedInUser = await authService.login(payload);
     setUser(loggedInUser);
@@ -64,10 +59,3 @@ export function AuthProvider({ children }) {
   );
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider.');
-  }
-  return context;
-}

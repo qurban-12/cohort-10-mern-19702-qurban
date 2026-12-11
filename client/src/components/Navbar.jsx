@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Menu, Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { getInitials } from '../utils/validation';
 
 export function Navbar({ title, onOpenMenu }) {

@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { EmptyState } from '../components/EmptyState';
 import { NoteEditor } from '../components/NoteEditor';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
-import { useNotes } from '../context/NotesContext';
+import { useNotes } from '../context/useNotes';
 import { formatDateTime } from '../utils/validation';
 
 export function NoteEditorPage() {
@@ -74,6 +74,7 @@ export function NoteEditorPage() {
       </div>
 
       <NoteEditor
+        key={existingNote?.id ?? 'new-note'}
         initialTitle={existingNote?.title ?? ''}
         initialContent={existingNote?.content ?? ''}
         initialCategory={existingNote?.category ?? 'Work'}

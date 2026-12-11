@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -9,16 +7,17 @@ import {
 import { toast } from 'react-toastify';
 import { noteService } from '../services/noteService';
 import { stripHtml } from '../utils/validation';
-import { useAuth } from './AuthContext';
+import { NotesContext } from './NotesContextValue';
+import { useAuth } from './useAuth';
 
 const VIEW_MODE_KEY = 'folionote_view_mode_v1';
 
-const NotesContext = createContext(undefined);
 
 export function NotesProvider({ children }) {
   const { user } = useAuth();
   const [notes, setNotes] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentTime] = useState(() => Date.now());
   const [viewMode, setViewModeState] = useState(() => {
     try {
       const saved = localStorage.getItem(VIEW_MODE_KEY);
@@ -53,10 +52,19 @@ export function NotesProvider({ children }) {
     }
   }, [user]);
 
-  useEffect(() => {
-    refreshNotes();
-  }, [refreshNotes]);
+useEffect(() => {
+  let cancelled = false;
 
+  Promise.resolve().then(() => {
+    if (!cancelled) {
+      refreshNotes();
+    }
+  });
+
+  return () => {
+    cancelled = true;
+  };
+}, [refreshNotes]);
   const activeNotes = useMemo(() => notes.filter((n) => !n.isDeleted), [notes]);
   const favoriteNotes = useMemo(
     () => notes.filter((n) => !n.isDeleted && n.isFavorite),
@@ -65,7 +73,7 @@ export function NotesProvider({ children }) {
   const deletedNotes = useMemo(() => notes.filter((n) => n.isDeleted), [notes]);
 
   const stats = useMemo(() => {
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const sevenDaysAgo = currentTime - 7 * 24 * 60 * 60 * 1000;
     const recentlyUpdated = activeNotes.filter(
       (n) => new Date(n.updatedAt).getTime() >= sevenDaysAgo
     ).length;
@@ -76,7 +84,7 @@ export function NotesProvider({ children }) {
       recentlyUpdated,
       deleted: deletedNotes.length,
     };
-  }, [activeNotes, favoriteNotes, deletedNotes]);
+  }, [activeNotes, favoriteNotes, deletedNotes, currentTime]);
 
   const getNoteById = useCallback(
     (noteId) => notes.find((n) => n.id === noteId),
@@ -207,10 +215,4 @@ export function NotesProvider({ children }) {
   );
 }
 
-export function useNotes() {
-  const context = useContext(NotesContext);
-  if (!context) {
-    throw new Error('useNotes must be used within a NotesProvider.');
-  }
-  return context;
-}
+

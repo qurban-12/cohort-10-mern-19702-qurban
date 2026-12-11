@@ -6,8 +6,8 @@ import { NoteCard } from '../components/NoteCard';
 import { SearchBar } from '../components/SearchBar';
 import { StatsCard } from '../components/StatsCard';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
-import { useAuth } from '../context/AuthContext';
-import { useNotes } from '../context/NotesContext';
+import { useAuth } from '../context/useAuth';
+import { useNotes } from '../context/useNotes';
 
 export function Dashboard() {
   const { user } = useAuth();

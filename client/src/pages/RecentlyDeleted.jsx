@@ -6,7 +6,7 @@ import { EmptyState } from '../components/EmptyState';
 import { NoteCard } from '../components/NoteCard';
 import { SearchBar } from '../components/SearchBar';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
-import { useNotes } from '../context/NotesContext';
+import { useNotes } from '../context/useNotes';
 
 export function RecentlyDeleted() {
   const {

@@ -3,7 +3,7 @@ import { Check, Eye, EyeOff } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Logo } from '../components/Logo';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { getPasswordRequirements, validateSignupForm } from '../utils/validation';
 
 export function Signup() {
