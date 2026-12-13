@@ -1,8 +1,45 @@
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function isValidEmail(email) {
-  return EMAIL_REGEX.test((email || '').trim());
+  const value = (email || '').trim();
+
+  if (value.length === 0 || value.length > 254) {
+    return false;
+  }
+
+  const atIndex = value.indexOf('@');
+
+  if (
+    atIndex <= 0 ||
+    atIndex !== value.lastIndexOf('@') ||
+    atIndex > 64
+  ) {
+    return false;
+  }
+
+  const localPart = value.slice(0, atIndex);
+  const domain = value.slice(atIndex + 1);
+
+  if (
+    !localPart ||
+    !domain ||
+    localPart.startsWith('.') ||
+    localPart.endsWith('.') ||
+    localPart.includes('..') ||
+    !domain.includes('.')
+  ) {
+    return false;
+  }
+
+  const labels = domain.split('.');
+
+  return labels.every(
+    (label) =>
+      label.length > 0 &&
+      label.length <= 63 &&
+      !label.startsWith('-') &&
+      !label.endsWith('-') &&
+      /^[a-zA-Z0-9-]+$/.test(label)
+  );
 }
 
 export function getPasswordRequirements(password = '') {
