@@ -21,41 +21,34 @@ export function NoteCard({
   if (viewMode === 'list') {
     return (
       <article
-        role={!isTrash ? 'button' : undefined}
-        tabIndex={!isTrash ? 0 : undefined}
-        onClick={() => !isTrash && onOpen?.(note.id)}
-        onKeyDown={(e) => {
-          if (!isTrash && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            onOpen?.(note.id);
-          }
-        }}
         className={`group bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-150 ${
           !isTrash
-            ? 'hover:border-slate-300 hover:shadow-xs cursor-pointer'
+            ? 'hover:border-slate-300 hover:shadow-xs'
             : 'hover:border-slate-300'
         }`}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2.5">
-            <h3 className="font-display text-base font-semibold text-[#1E293B] truncate">
-              {note.title}
-            </h3>
-          </div>
-          <p className="mt-1 text-sm text-[#64748B] line-clamp-1">{previewText}</p>
-          <div className="mt-2 flex items-center gap-2 text-xs text-[#64748B]">
+        <button
+          type="button"
+          disabled={isTrash}
+          onClick={() => onOpen?.(note.id)}
+          className="min-w-0 flex-1 text-left disabled:cursor-default"
+        >
+          <span className="block font-display text-base font-semibold text-[#1E293B] truncate">
+            {note.title}
+          </span>
+          <span className="block mt-1 text-sm text-[#64748B] line-clamp-1">
+            {previewText}
+          </span>
+          <span className="mt-2 flex items-center gap-2 text-xs text-[#64748B]">
             <span className="font-medium text-slate-600">{note.category}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
               {isTrash ? `Deleted ${formattedDate}` : `Updated ${formattedDate}`}
             </span>
-          </div>
-        </div>
+          </span>
+        </button>
 
-        <div
-          className="flex items-center gap-1.5 shrink-0"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="flex items-center gap-1.5 shrink-0">
           {!isTrash ? (
             <>
               <button
@@ -124,57 +117,36 @@ export function NoteCard({
 
   return (
     <article
-      role={!isTrash ? 'button' : undefined}
-      tabIndex={!isTrash ? 0 : undefined}
-      onClick={() => !isTrash && onOpen?.(note.id)}
-      onKeyDown={(e) => {
-        if (!isTrash && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          onOpen?.(note.id);
-        }
-      }}
       className={`group bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between min-h-[196px] transition-all duration-150 ${
         !isTrash
-          ? 'hover:border-slate-300 hover:shadow-sm hover:-translate-y-0.5 cursor-pointer'
+          ? 'hover:border-slate-300 hover:shadow-sm hover:-translate-y-0.5'
           : 'hover:border-slate-300'
       }`}
     >
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-base font-semibold text-[#1E293B] leading-snug line-clamp-2">
+      <button
+        type="button"
+        disabled={isTrash}
+        onClick={() => onOpen?.(note.id)}
+        className="w-full text-left disabled:cursor-default"
+      >
+        <span className="flex items-start justify-between gap-3">
+          <span className="font-display text-base font-semibold text-[#1E293B] leading-snug line-clamp-2">
             {note.title}
-          </h3>
+          </span>
           {!isTrash && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleFavorite?.(note.id);
-              }}
-              aria-label={
-                note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
-              }
-              title={
-                note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
-              }
-              className={`p-1.5 rounded-lg shrink-0 transition-colors cursor-pointer ${
-                note.isFavorite
-                  ? 'text-amber-500 bg-amber-50 hover:bg-amber-100/70'
-                  : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100'
-              }`}
+            <span
+              aria-hidden="true"
+              className="p-1.5 rounded-lg shrink-0 text-slate-400"
             >
-              <Star
-                className="w-4 h-4"
-                fill={note.isFavorite ? 'currentColor' : 'none'}
-              />
-            </button>
+              <Star className="w-4 h-4" />
+            </span>
           )}
-        </div>
+        </span>
 
-        <p className="mt-2.5 text-sm text-[#64748B] leading-relaxed line-clamp-3">
+        <span className="block mt-2.5 text-sm text-[#64748B] leading-relaxed line-clamp-3">
           {previewText}
-        </p>
-      </div>
+        </span>
+      </button>
 
       <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs text-[#64748B] min-w-0 truncate">
@@ -183,12 +155,29 @@ export function NoteCard({
           <span className="tabular-nums truncate">{formattedDate}</span>
         </div>
 
-        <div
-          className="flex items-center gap-1 shrink-0"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="flex items-center gap-1 shrink-0">
           {!isTrash ? (
             <>
+              <button
+                type="button"
+                onClick={() => onToggleFavorite?.(note.id)}
+                aria-label={
+                  note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
+                }
+                title={
+                  note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
+                }
+                className={`p-1.5 rounded-lg shrink-0 transition-colors cursor-pointer ${
+                  note.isFavorite
+                    ? 'text-amber-500 bg-amber-50 hover:bg-amber-100/70'
+                    : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100'
+                }`}
+              >
+                <Star
+                  className="w-4 h-4"
+                  fill={note.isFavorite ? 'currentColor' : 'none'}
+                />
+              </button>
               <button
                 type="button"
                 onClick={() => onEdit?.(note.id)}
