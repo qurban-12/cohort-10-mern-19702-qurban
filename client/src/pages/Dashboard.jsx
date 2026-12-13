@@ -25,13 +25,13 @@ export function Dashboard() {
   const navigate = useNavigate();
 
   const handleToggleFavorite = (noteId) => {
-    toggleFavorite(noteId).catch((error) => {
+    void toggleFavorite(noteId).catch((error) => {
       toast.error(error instanceof Error ? error.message : 'Unable to update favorite.');
     });
   };
 
   const handleSoftDelete = (noteId) => {
-    softDeleteNote(noteId).catch((error) => {
+    void softDeleteNote(noteId).catch((error) => {
       toast.error(error instanceof Error ? error.message : 'Unable to delete note.');
     });
   };

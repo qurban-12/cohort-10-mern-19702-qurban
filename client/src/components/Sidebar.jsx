@@ -19,7 +19,7 @@ export function Sidebar({ isOpen, onClose }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout()
+    void logout()
       .then(() => {
         onClose();
         navigate('/login');
