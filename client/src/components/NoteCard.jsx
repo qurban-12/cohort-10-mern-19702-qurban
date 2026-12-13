@@ -1,3 +1,4 @@
+
 import { Edit3, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { formatDate, stripHtml } from '../utils/validation';
 
@@ -20,7 +21,15 @@ export function NoteCard({
   if (viewMode === 'list') {
     return (
       <article
+        role={!isTrash ? 'button' : undefined}
+        tabIndex={!isTrash ? 0 : undefined}
         onClick={() => !isTrash && onOpen?.(note.id)}
+        onKeyDown={(e) => {
+          if (!isTrash && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onOpen?.(note.id);
+          }
+        }}
         className={`group bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-150 ${
           !isTrash
             ? 'hover:border-slate-300 hover:shadow-xs cursor-pointer'
@@ -115,7 +124,15 @@ export function NoteCard({
 
   return (
     <article
+      role={!isTrash ? 'button' : undefined}
+      tabIndex={!isTrash ? 0 : undefined}
       onClick={() => !isTrash && onOpen?.(note.id)}
+      onKeyDown={(e) => {
+        if (!isTrash && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onOpen?.(note.id);
+        }
+      }}
       className={`group bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between min-h-[196px] transition-all duration-150 ${
         !isTrash
           ? 'hover:border-slate-300 hover:shadow-sm hover:-translate-y-0.5 cursor-pointer'

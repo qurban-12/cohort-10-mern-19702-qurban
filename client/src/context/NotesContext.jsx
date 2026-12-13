@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -12,12 +13,12 @@ import { useAuth } from './useAuth';
 
 const VIEW_MODE_KEY = 'folionote_view_mode_v1';
 
-
 export function NotesProvider({ children }) {
   const { user } = useAuth();
   const [notes, setNotes] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentTime] = useState(() => Date.now());
+
   const [viewMode, setViewModeState] = useState(() => {
     try {
       const saved = localStorage.getItem(VIEW_MODE_KEY);
@@ -41,7 +42,9 @@ export function NotesProvider({ children }) {
       setNotes([]);
       return;
     }
+
     setIsLoading(true);
+
     try {
       const fetched = await noteService.getNotes(user.id);
       setNotes(fetched);
@@ -52,28 +55,42 @@ export function NotesProvider({ children }) {
     }
   }, [user]);
 
-useEffect(() => {
-  let cancelled = false;
+  useEffect(() => {
+    let cancelled = false;
 
-  Promise.resolve().then(() => {
-    if (!cancelled) {
-      refreshNotes();
-    }
-  });
+    const loadNotes = async () => {
+      if (!cancelled) {
+        await refreshNotes();
+      }
+    };
 
-  return () => {
-    cancelled = true;
-  };
-}, [refreshNotes]);
-  const activeNotes = useMemo(() => notes.filter((n) => !n.isDeleted), [notes]);
+    loadNotes().catch(() => {
+      // refreshNotes already handles and reports loading errors.
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshNotes]);
+
+  const activeNotes = useMemo(
+    () => notes.filter((n) => !n.isDeleted),
+    [notes]
+  );
+
   const favoriteNotes = useMemo(
     () => notes.filter((n) => !n.isDeleted && n.isFavorite),
     [notes]
   );
-  const deletedNotes = useMemo(() => notes.filter((n) => n.isDeleted), [notes]);
+
+  const deletedNotes = useMemo(
+    () => notes.filter((n) => n.isDeleted),
+    [notes]
+  );
 
   const stats = useMemo(() => {
     const sevenDaysAgo = currentTime - 7 * 24 * 60 * 60 * 1000;
+
     const recentlyUpdated = activeNotes.filter(
       (n) => new Date(n.updatedAt).getTime() >= sevenDaysAgo
     ).length;
@@ -94,6 +111,7 @@ useEffect(() => {
   const createNote = useCallback(
     async (payload) => {
       if (!user) throw new Error('Authentication required.');
+
       const created = await noteService.createNote(user.id, payload);
       setNotes((prev) => [created, ...prev]);
       toast.success('Note saved.');
@@ -105,6 +123,7 @@ useEffect(() => {
   const updateNote = useCallback(
     async (noteId, updates) => {
       if (!user) throw new Error('Authentication required.');
+
       const updated = await noteService.updateNote(user.id, noteId, updates);
       setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
       toast.success('Note updated.');
@@ -116,9 +135,13 @@ useEffect(() => {
   const toggleFavorite = useCallback(
     async (noteId) => {
       if (!user) return;
+
       const updated = await noteService.toggleFavorite(user.id, noteId);
       setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
-      toast.info(updated.isFavorite ? 'Added to favorites.' : 'Removed from favorites.');
+
+      toast.info(
+        updated.isFavorite ? 'Added to favorites.' : 'Removed from favorites.'
+      );
     },
     [user]
   );
@@ -126,6 +149,7 @@ useEffect(() => {
   const softDeleteNote = useCallback(
     async (noteId) => {
       if (!user) return;
+
       const updated = await noteService.softDeleteNote(user.id, noteId);
       setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
       toast.info('Note moved to Recently Deleted.');
@@ -136,6 +160,7 @@ useEffect(() => {
   const restoreNote = useCallback(
     async (noteId) => {
       if (!user) return;
+
       const updated = await noteService.restoreNote(user.id, noteId);
       setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
       toast.success('Note restored.');
@@ -146,6 +171,7 @@ useEffect(() => {
   const permanentlyDeleteNote = useCallback(
     async (noteId) => {
       if (!user) return;
+
       await noteService.permanentlyDeleteNote(user.id, noteId);
       setNotes((prev) => prev.filter((n) => n.id !== noteId));
       toast.info('Note permanently deleted.');
@@ -155,6 +181,7 @@ useEffect(() => {
 
   const emptyTrash = useCallback(async () => {
     if (!user) return;
+
     await noteService.emptyTrash(user.id);
     setNotes((prev) => prev.filter((n) => !n.isDeleted));
     toast.info('Trash emptied.');
@@ -167,8 +194,11 @@ useEffect(() => {
       if (options.category !== 'All' && note.category !== options.category) {
         return false;
       }
+
       if (!normalizedQuery) return true;
+
       const plainBody = stripHtml(note.content).toLowerCase();
+
       return (
         note.title.toLowerCase().includes(normalizedQuery) ||
         plainBody.includes(normalizedQuery) ||
@@ -181,9 +211,13 @@ useEffect(() => {
         const cmp = a.title.localeCompare(b.title);
         return options.sortDirection === 'asc' ? cmp : -cmp;
       }
+
       const timeA = new Date(a[options.sortField]).getTime();
       const timeB = new Date(b[options.sortField]).getTime();
-      return options.sortDirection === 'asc' ? timeA - timeB : timeB - timeA;
+
+      return options.sortDirection === 'asc'
+        ? timeA - timeB
+        : timeB - timeA;
     });
   }, []);
 
@@ -214,5 +248,3 @@ useEffect(() => {
     </NotesContext.Provider>
   );
 }
-
-

@@ -1,3 +1,4 @@
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function isValidEmail(email) {
@@ -112,19 +113,24 @@ export function validateProfileForm(payload) {
  */
 export function stripHtml(html) {
   if (!html) return '';
+
   const withBlockSpacing = html
     .replace(/<br\s*\/?>/gi, ' ')
     .replace(/<\/(p|div|h[1-6]|li|blockquote|pre|tr)>/gi, '</$1> ');
+
   if (typeof window !== 'undefined' && typeof DOMParser !== 'undefined') {
     const doc = new DOMParser().parseFromString(withBlockSpacing, 'text/html');
     return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
   }
-  return withBlockSpacing.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  const withoutTags = withBlockSpacing.replace(/<[^>]{0,1000}>/g, ' ');
+  return withoutTags.replace(/\s+/g, ' ').trim();
 }
 
 export function formatDate(isoDate) {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
+
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
@@ -135,6 +141,7 @@ export function formatDate(isoDate) {
 export function formatDateTime(isoDate) {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
+
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
@@ -146,7 +153,9 @@ export function formatDateTime(isoDate) {
 
 export function getInitials(name) {
   const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+
   if (parts.length === 0) return 'U';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }

@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Check, Edit3, LogOut, Mail, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -23,8 +24,6 @@ export function Profile() {
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
 
-
-
   if (!user) return null;
 
   const initials = getInitials(user.fullName);
@@ -33,6 +32,7 @@ export function Profile() {
   const handleSave = async (e) => {
     e.preventDefault();
     const validation = validateProfileForm({ fullName, email, role, bio, avatar });
+
     if (!validation.isValid) {
       setErrors(validation.errors);
       return;
@@ -40,6 +40,7 @@ export function Profile() {
 
     setErrors({});
     setIsSaving(true);
+
     try {
       await updateProfile({ fullName, email, role, bio, avatar });
       setIsEditing(false);
@@ -113,6 +114,7 @@ export function Profile() {
                   <span>Edit Profile</span>
                 </button>
               )}
+
               <button
                 type="button"
                 onClick={handleLogout}
@@ -159,8 +161,9 @@ export function Profile() {
                     value={fullName}
                     onChange={(e) => {
                       setFullName(e.target.value);
-                      if (errors.fullName)
+                      if (errors.fullName) {
                         setErrors((prev) => ({ ...prev, fullName: '' }));
+                      }
                     }}
                     className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 ${
                       errors.fullName
@@ -186,7 +189,9 @@ export function Profile() {
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                      if (errors.email) {
+                        setErrors((prev) => ({ ...prev, email: '' }));
+                      }
                     }}
                     className={`w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 ${
                       errors.email
@@ -219,9 +224,9 @@ export function Profile() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-[#1E293B] mb-1.5">
+                  <p className="block text-sm font-medium text-[#1E293B] mb-1.5">
                     Avatar style
-                  </label>
+                  </p>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
