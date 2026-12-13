@@ -165,6 +165,8 @@ export function stripHtml(html) {
 }
 
 export function formatDate(isoDate) {
+  if (isoDate === null || isoDate === undefined || isoDate === '') return '';
+
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
 
@@ -176,6 +178,8 @@ export function formatDate(isoDate) {
 }
 
 export function formatDateTime(isoDate) {
+  if (isoDate === null || isoDate === undefined || isoDate === '') return '';
+
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
 

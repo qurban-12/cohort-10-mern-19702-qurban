@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { EmptyState } from '../components/EmptyState';
 import { NoteCard } from '../components/NoteCard';
 import { SearchBar } from '../components/SearchBar';
@@ -18,6 +19,18 @@ export function Favorites() {
     filterAndSortNotes,
   } = useNotes();
   const navigate = useNavigate();
+
+  const handleToggleFavorite = (noteId) => {
+    toggleFavorite(noteId).catch((error) => {
+      toast.error(error instanceof Error ? error.message : 'Unable to update favorite.');
+    });
+  };
+
+  const handleSoftDelete = (noteId) => {
+    softDeleteNote(noteId).catch((error) => {
+      toast.error(error instanceof Error ? error.message : 'Unable to delete note.');
+    });
+  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -112,8 +125,8 @@ export function Favorites() {
                 viewMode="grid"
                 onOpen={(id) => navigate(`/notes/${id}`)}
                 onEdit={(id) => navigate(`/notes/${id}`)}
-                onToggleFavorite={toggleFavorite}
-                onDelete={softDeleteNote}
+                onToggleFavorite={handleToggleFavorite}
+                onDelete={handleSoftDelete}
               />
             ))}
           </div>
@@ -126,8 +139,8 @@ export function Favorites() {
                 viewMode="list"
                 onOpen={(id) => navigate(`/notes/${id}`)}
                 onEdit={(id) => navigate(`/notes/${id}`)}
-                onToggleFavorite={toggleFavorite}
-                onDelete={softDeleteNote}
+                onToggleFavorite={handleToggleFavorite}
+                onDelete={handleSoftDelete}
               />
             ))}
           </div>

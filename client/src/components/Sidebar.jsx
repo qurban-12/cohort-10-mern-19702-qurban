@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useAuth } from '../context/useAuth';
 import { useNotes } from '../context/useNotes';
 import { Logo } from './Logo';
@@ -17,10 +18,15 @@ export function Sidebar({ isOpen, onClose }) {
   const { stats } = useNotes();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    await logout();
-    onClose();
-    navigate('/login');
+  const handleLogout = () => {
+    logout()
+      .then(() => {
+        onClose();
+        navigate('/login');
+      })
+      .catch((error) => {
+        toast.error(error instanceof Error ? error.message : 'Unable to log out.');
+      });
   };
 
   const navItems = [

@@ -107,6 +107,9 @@ function writeAllNotes(notes) {
 
 function ensureUserSeeded(userId) {
   try {
+    const rawNotes = localStorage.getItem(NOTES_STORAGE_KEY);
+    if (rawNotes && !Array.isArray(JSON.parse(rawNotes))) return;
+
     const rawSeeded = localStorage.getItem(SEEDED_USERS_KEY);
     const seededIds = rawSeeded ? JSON.parse(rawSeeded) : [];
     if (!seededIds.includes(userId)) {

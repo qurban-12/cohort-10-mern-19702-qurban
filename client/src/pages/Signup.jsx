@@ -104,7 +104,13 @@ export function Signup() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+            <form
+              onSubmit={(event) => {
+                void handleSubmit(event);
+              }}
+              className="mt-6 space-y-4"
+              noValidate
+            >
               <div>
                 <label
                   htmlFor="signup-name"

@@ -63,9 +63,12 @@ export function Profile() {
     setIsEditing(false);
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+  const handleLogout = () => {
+    logout()
+      .then(() => navigate('/login'))
+      .catch((error) => {
+        toast.error(error instanceof Error ? error.message : 'Unable to log out.');
+      });
   };
 
   return (
@@ -134,7 +137,9 @@ export function Profile() {
 
           {isEditing && (
             <form
-              onSubmit={handleSave}
+              onSubmit={(event) => {
+                void handleSave(event);
+              }}
               className="mt-6 pt-6 border-t border-slate-100 space-y-4"
               noValidate
             >

@@ -81,7 +81,9 @@ export function NoteEditorPage() {
         initialFavorite={existingNote?.isFavorite ?? false}
         isSubmitting={isSubmitting}
         submitLabel={isCreating ? 'Create Note' : 'Save Changes'}
-        onSave={handleSave}
+        onSave={(payload) => {
+          void handleSave(payload);
+        }}
         onCancel={() => navigate(-1)}
       />
     </WorkspaceLayout>
