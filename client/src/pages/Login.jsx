@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Eye, EyeOff, KeyRound, Mail, X } from 'lucide-react';
+import { KeyRound, Mail, X } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Logo } from '../components/Logo';
+import { PasswordField } from '../components/PasswordField';
 import { useAuth } from '../context/useAuth';
 import { DEMO_CREDENTIALS } from '../services/authService';
 import { validateLoginForm } from '../utils/validation';
@@ -165,14 +166,20 @@ export function Login() {
                 )}
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label
-                    htmlFor="login-password"
-                    className="block text-sm font-medium text-[#1E293B]"
-                  >
-                    Password
-                  </label>
+              <PasswordField
+                id="login-password"
+                label="Password"
+                value={password}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                error={errors.password}
+                isVisible={showPassword}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
+                }}
+                onToggleVisibility={() => setShowPassword((prev) => !prev)}
+                labelAction={(
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(true)}
@@ -180,42 +187,8 @@ export function Login() {
                   >
                     Forgot password?
                   </button>
-                </div>
-                <div className="relative">
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (errors.password)
-                        setErrors((prev) => ({ ...prev, password: '' }));
-                    }}
-                    placeholder="Enter your password"
-                    className={`w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border rounded-lg text-[#1E293B] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors ${
-                      errors.password
-                        ? 'border-[#EF4444] focus:ring-red-100'
-                        : 'border-slate-200 focus:border-[#6366F1] focus:ring-[#6366F1]/15'
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#1E293B] rounded-md transition-colors cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="mt-1 text-xs text-[#EF4444]">{errors.password}</p>
                 )}
-              </div>
+              />
 
               <div className="flex items-center justify-between pt-1">
                 <label className="inline-flex items-center gap-2 text-sm text-[#64748B] cursor-pointer select-none">

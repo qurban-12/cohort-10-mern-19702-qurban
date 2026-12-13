@@ -2,6 +2,89 @@
 import { Edit3, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { formatDate, stripHtml } from '../utils/validation';
 
+function NoteCardActions({
+  note,
+  viewMode,
+  isTrash,
+  onEdit,
+  onToggleFavorite,
+  onDelete,
+  onRestore,
+  onPermanentDelete,
+}) {
+  const isList = viewMode === 'list';
+
+  if (isTrash) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => onRestore?.(note.id)}
+          aria-label={isList ? undefined : `Restore ${note.title}`}
+          title={isList ? undefined : 'Restore note'}
+          className={`inline-flex items-center gap-1.5 text-xs font-medium text-[#6366F1] bg-indigo-50 hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            isList ? 'px-3 py-1.5 rounded-lg' : 'px-2.5 py-1 rounded-md'
+          }`}
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Restore</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onPermanentDelete?.(note.id)}
+          aria-label={isList ? undefined : `Delete ${note.title} permanently`}
+          title={isList ? undefined : 'Delete forever'}
+          className={`inline-flex items-center gap-1.5 text-xs font-medium text-[#EF4444] bg-red-50 hover:bg-red-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            isList ? 'px-3 py-1.5 rounded-lg' : 'p-1.5 rounded-md'
+          }`}
+        >
+          {isList && <Trash2 className="w-3.5 h-3.5" />}
+          {isList && <span>Delete Forever</span>}
+          {!isList && <Trash2 className="w-3.5 h-3.5" />}
+        </button>
+      </>
+    );
+  }
+
+  const buttonSize = isList ? 'p-2' : 'p-1.5';
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => onToggleFavorite?.(note.id)}
+        aria-label={note.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        title={note.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        className={`${buttonSize} rounded-lg transition-colors cursor-pointer ${
+          note.isFavorite
+            ? 'text-amber-500 bg-amber-50 hover:bg-amber-100/70'
+            : 'text-[#64748B] hover:text-amber-500 hover:bg-slate-100'
+        }`}
+      >
+        <Star className="w-4 h-4" fill={note.isFavorite ? 'currentColor' : 'none'} />
+      </button>
+      <button
+        type="button"
+        onClick={() => onEdit?.(note.id)}
+        aria-label={`Edit ${note.title}`}
+        title="Edit note"
+        className={`${buttonSize} rounded-lg text-[#64748B] hover:text-[#6366F1] hover:bg-indigo-50 transition-colors cursor-pointer`}
+      >
+        <Edit3 className="w-4 h-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => onDelete?.(note.id)}
+        aria-label={`Delete ${note.title}`}
+        title="Move to Recently Deleted"
+        className={`${buttonSize} rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-red-50 transition-colors cursor-pointer`}
+      >
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </>
+  );
+}
+
 export function NoteCard({
   note,
   viewMode,
@@ -49,67 +132,16 @@ export function NoteCard({
         </button>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {!isTrash ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onToggleFavorite?.(note.id)}
-                aria-label={
-                  note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
-                }
-                title={
-                  note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
-                }
-                className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                  note.isFavorite
-                    ? 'text-amber-500 bg-amber-50 hover:bg-amber-100/70'
-                    : 'text-[#64748B] hover:text-amber-500 hover:bg-slate-100'
-                }`}
-              >
-                <Star
-                  className="w-4 h-4"
-                  fill={note.isFavorite ? 'currentColor' : 'none'}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => onEdit?.(note.id)}
-                aria-label={`Edit ${note.title}`}
-                title="Edit note"
-                className="p-2 rounded-lg text-[#64748B] hover:text-[#6366F1] hover:bg-indigo-50 transition-colors cursor-pointer"
-              >
-                <Edit3 className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete?.(note.id)}
-                aria-label={`Delete ${note.title}`}
-                title="Move to Recently Deleted"
-                className="p-2 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-red-50 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => onRestore?.(note.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#6366F1] bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Restore</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onPermanentDelete?.(note.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#EF4444] bg-red-50 hover:bg-red-100 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete Forever</span>
-              </button>
-            </>
-          )}
+          <NoteCardActions
+            note={note}
+            viewMode={viewMode}
+            isTrash={isTrash}
+            onEdit={onEdit}
+            onToggleFavorite={onToggleFavorite}
+            onDelete={onDelete}
+            onRestore={onRestore}
+            onPermanentDelete={onPermanentDelete}
+          />
         </div>
       </article>
     );
@@ -156,70 +188,16 @@ export function NoteCard({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          {!isTrash ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onToggleFavorite?.(note.id)}
-                aria-label={
-                  note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
-                }
-                title={
-                  note.isFavorite ? 'Remove from favorites' : 'Add to favorites'
-                }
-                className={`p-1.5 rounded-lg shrink-0 transition-colors cursor-pointer ${
-                  note.isFavorite
-                    ? 'text-amber-500 bg-amber-50 hover:bg-amber-100/70'
-                    : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100'
-                }`}
-              >
-                <Star
-                  className="w-4 h-4"
-                  fill={note.isFavorite ? 'currentColor' : 'none'}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => onEdit?.(note.id)}
-                aria-label={`Edit ${note.title}`}
-                title="Edit note"
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#6366F1] hover:bg-indigo-50 transition-colors cursor-pointer"
-              >
-                <Edit3 className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete?.(note.id)}
-                aria-label={`Delete ${note.title}`}
-                title="Move to Recently Deleted"
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-red-50 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => onRestore?.(note.id)}
-                aria-label={`Restore ${note.title}`}
-                title="Restore note"
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#6366F1] bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Restore</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onPermanentDelete?.(note.id)}
-                aria-label={`Delete ${note.title} permanently`}
-                title="Delete forever"
-                className="p-1.5 rounded-md text-[#EF4444] hover:bg-red-50 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
+          <NoteCardActions
+            note={note}
+            viewMode={viewMode}
+            isTrash={isTrash}
+            onEdit={onEdit}
+            onToggleFavorite={onToggleFavorite}
+            onDelete={onDelete}
+            onRestore={onRestore}
+            onPermanentDelete={onPermanentDelete}
+          />
         </div>
       </div>
     </article>

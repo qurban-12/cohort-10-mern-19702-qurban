@@ -23,7 +23,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: client/package-lock.json
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
 
       - name: Install frontend dependencies
         working-directory: client
@@ -31,6 +33,14 @@ jobs:
 
       - name: Run frontend tests with coverage
         working-directory: client
+        run: npm run test:coverage
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run backend tests with coverage
+        working-directory: server
         run: npm run test:coverage
 
       - name: SonarQube Scan

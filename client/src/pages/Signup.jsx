@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Check, Eye, EyeOff } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Logo } from '../components/Logo';
+import { PasswordField } from '../components/PasswordField';
 import { useAuth } from '../context/useAuth';
 import { getPasswordRequirements, validateSignupForm } from '../utils/validation';
 
@@ -169,46 +170,19 @@ export function Signup() {
               </div>
 
               <div>
-                <label
-                  htmlFor="signup-password"
-                  className="block text-sm font-medium text-[#1E293B] mb-1.5"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="signup-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (errors.password)
-                        setErrors((prev) => ({ ...prev, password: '' }));
-                    }}
-                    placeholder="Create a strong password"
-                    className={`w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border rounded-lg text-[#1E293B] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors ${
-                      errors.password
-                        ? 'border-[#EF4444] focus:ring-red-100'
-                        : 'border-slate-200 focus:border-[#6366F1] focus:ring-[#6366F1]/15'
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#1E293B] rounded-md transition-colors cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="mt-1 text-xs text-[#EF4444]">{errors.password}</p>
-                )}
+                <PasswordField
+                  id="signup-password"
+                  label="Password"
+                  value={password}
+                  placeholder="Create a strong password"
+                  error={errors.password}
+                  isVisible={showPassword}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
+                  }}
+                  onToggleVisibility={() => setShowPassword((prev) => !prev)}
+                />
 
                 <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1">
                   {passwordRequirements.map((req) => (
@@ -229,54 +203,22 @@ export function Signup() {
                 </ul>
               </div>
 
-              <div>
-                <label
-                  htmlFor="signup-confirm-password"
-                  className="block text-sm font-medium text-[#1E293B] mb-1.5"
-                >
-                  Confirm password
-                </label>
-                <div className="relative">
-                  <input
-                    id="signup-confirm-password"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value);
-                      if (errors.confirmPassword)
-                        setErrors((prev) => ({ ...prev, confirmPassword: '' }));
-                    }}
-                    placeholder="Re-enter your password"
-                    className={`w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border rounded-lg text-[#1E293B] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors ${
-                      errors.confirmPassword
-                        ? 'border-[#EF4444] focus:ring-red-100'
-                        : 'border-slate-200 focus:border-[#6366F1] focus:ring-[#6366F1]/15'
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    aria-label={
-                      showConfirmPassword
-                        ? 'Hide confirm password'
-                        : 'Show confirm password'
-                    }
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#1E293B] rounded-md transition-colors cursor-pointer"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-                {errors.confirmPassword && (
-                  <p className="mt-1 text-xs text-[#EF4444]">
-                    {errors.confirmPassword}
-                  </p>
-                )}
-              </div>
+              <PasswordField
+                id="signup-confirm-password"
+                label="Confirm password"
+                value={confirmPassword}
+                placeholder="Re-enter your password"
+                error={errors.confirmPassword}
+                isVisible={showConfirmPassword}
+                showLabel="Show confirm password"
+                hideLabel="Hide confirm password"
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value);
+                  if (errors.confirmPassword)
+                    setErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                }}
+                onToggleVisibility={() => setShowConfirmPassword((prev) => !prev)}
+              />
 
               <button
                 type="submit"
