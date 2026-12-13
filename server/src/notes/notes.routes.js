@@ -2,9 +2,13 @@ import express from 'express';
 
 import {
   createNote,
+  deleteNote,
+  emptyTrash,
   getNotes,
+  restoreNote,
+  softDeleteNote,
+  toggleFavorite,
   updateNote,
-  deleteNote
 } from './notes.controller.js';
 
 import { authenticateToken } from '../auth/auth.middleware.js';
@@ -22,8 +26,12 @@ router.get('/', getNotes);
 
 // Update a note
 router.put('/:id', updateNote);
+router.patch('/:id/favorite', toggleFavorite);
+router.patch('/:id/trash', softDeleteNote);
+router.patch('/:id/restore', restoreNote);
 
-// Delete a note
+// Delete notes
+router.delete('/trash', emptyTrash);
 router.delete('/:id', deleteNote);
 
 export default router;

@@ -209,15 +209,23 @@ describe('Authentication pages', () => {
     expect(auth.login).not.toHaveBeenCalled();
   });
 
-  test('Login fills demo credentials and submits successfully', async () => {
+  test('Login submits user-entered credentials successfully', async () => {
     const auth = makeAuth({ user: null, isAuthenticated: false });
     renderPage(<Login />, { auth, initialPath: '/login' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Use demo account' }));
-    expect(screen.getByLabelText('Email address')).toHaveValue('alex.morgan@folionote.app');
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'qurban@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'Password123' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Login' }));
 
-    await waitFor(() => expect(auth.login).toHaveBeenCalled());
+    await waitFor(() => expect(auth.login).toHaveBeenCalledWith({
+      email: 'qurban@example.com',
+      password: 'Password123',
+      rememberMe: true,
+    }));
     await waitFor(() => expect(screen.getByTestId('current-path'))
       .toHaveTextContent('/dashboard'));
   });

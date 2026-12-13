@@ -132,11 +132,12 @@ describe('Authentication API', () => {
       .send({ email: 'qurban@example.com', password: 'Password123' });
 
     expect(response.status).to.equal(200);
-    expect(response.body.user).to.deep.equal({
+    expect(response.body.user).to.include({
       id: 7,
       name: 'Qurban',
       email: 'qurban@example.com',
     });
+    expect(response.body.user).to.include.keys('role', 'bio', 'avatar');
     expect(response.body.user).not.to.have.property('password');
     expect(jwt.verify(response.body.token, process.env.JWT_SECRET).id).to.equal(7);
   });
@@ -159,13 +160,85 @@ describe('Authentication API', () => {
       { id: 7, email: 'qurban@example.com' },
       process.env.JWT_SECRET
     );
+    db.execute = async () => [[{
+      id: 7,
+      name: 'Qurban',
+      email: 'qurban@example.com',
+      role: 'Engineer',
+      bio: 'Learning and notes',
+      avatar: '',
+      created_at: '2026-12-13T10:00:00.000Z',
+    }], []];
 
     const response = await request(app)
       .get('/api/auth/profile')
       .set('Authorization', `Bearer ${token}`);
 
     expect(response.status).to.equal(200);
-    expect(response.body.user).to.include({ id: 7, email: 'qurban@example.com' });
+    expect(response.body.user).to.include({
+      id: 7,
+      email: 'qurban@example.com',
+      role: 'Engineer',
+      bio: 'Learning and notes',
+    });
+  });
+
+  it('updates an authenticated user profile', async () => {
+    const token = jwt.sign(
+      { id: 7, email: 'qurban@example.com' },
+      process.env.JWT_SECRET
+    );
+    let callCount = 0;
+    db.execute = async () => {
+      callCount += 1;
+      if (callCount === 1) return [[], []];
+      if (callCount === 2) return [{ affectedRows: 1 }, []];
+      return [[{
+        id: 7,
+        name: 'Qurban Updated',
+        email: 'qurban@example.com',
+        role: 'Engineer',
+        bio: 'Updated bio',
+        avatar: '',
+        created_at: '2026-12-13T10:00:00.000Z',
+      }], []];
+    };
+
+    const response = await request(app)
+      .put('/api/auth/profile')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Qurban Updated',
+        email: 'qurban@example.com',
+        role: 'Engineer',
+        bio: 'Updated bio',
+        avatar: '',
+      });
+
+    expect(response.status).to.equal(200);
+    expect(response.body.user).to.include({
+      id: 7,
+      name: 'Qurban Updated',
+      email: 'qurban@example.com',
+      role: 'Engineer',
+      bio: 'Updated bio',
+    });
+  });
+
+  it('rejects profile updates with an email used by another user', async () => {
+    const token = jwt.sign(
+      { id: 7, email: 'qurban@example.com' },
+      process.env.JWT_SECRET
+    );
+    db.execute = async () => [[{ id: 8 }], []];
+
+    const response = await request(app)
+      .put('/api/auth/profile')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Qurban', email: 'other@example.com' });
+
+    expect(response.status).to.equal(409);
+    expect(response.body.message).to.equal('Email already registered');
   });
 });
 
@@ -209,9 +282,12 @@ describe('Notes API', () => {
     let query;
     let values;
     db.execute = async (sql, params) => {
-      query = sql;
-      values = params;
-      return [{ insertId: 31 }, []];
+      if (sql.includes('INSERT INTO notes')) {
+        query = sql;
+        values = params;
+        return [{ insertId: 31 }, []];
+      }
+      return [[{ id: 31, user_id: 17, title: 'Test note', content: 'Note content', category: 'Work', is_favorite: 0, is_deleted: 0 }], []];
     };
 
     const response = await request(app)
@@ -222,14 +298,17 @@ describe('Notes API', () => {
     expect(response.status).to.equal(201);
     expect(response.body.noteId).to.equal(31);
     expect(query).to.include('INSERT INTO notes');
-    expect(values).to.deep.equal([17, 'Test note', 'Note content']);
+    expect(values).to.deep.equal([17, 'Test note', 'Note content', 'Work', 0]);
   });
 
   it('stores empty note content as null', async () => {
     let values;
     db.execute = async (sql, params) => {
-      values = params;
-      return [{ insertId: 32 }, []];
+      if (sql.includes('INSERT INTO notes')) {
+        values = params;
+        return [{ insertId: 32 }, []];
+      }
+      return [[{ id: 32, user_id: 17, title: 'Empty note', content: null, category: 'Work', is_favorite: 0, is_deleted: 0 }], []];
     };
 
     const response = await request(app)
@@ -238,7 +317,7 @@ describe('Notes API', () => {
       .send({ title: 'Empty note' });
 
     expect(response.status).to.equal(201);
-    expect(values).to.deep.equal([17, 'Empty note', null]);
+    expect(values).to.deep.equal([17, 'Empty note', null, 'Work', 0]);
   });
 
   it('returns an internal error when note creation fails', async () => {
@@ -269,7 +348,11 @@ describe('Notes API', () => {
 
     expect(response.status).to.equal(200);
     expect(response.body.count).to.equal(1);
-    expect(response.body.notes).to.deep.equal(userNotes);
+    expect(response.body.notes[0]).to.include({
+      id: 1,
+      userId: 17,
+      title: 'Private note',
+    });
     expect(values).to.deep.equal([17]);
   });
 
@@ -299,8 +382,11 @@ describe('Notes API', () => {
   it('updates a note scoped to the authenticated user', async () => {
     let values;
     db.execute = async (sql, params) => {
-      values = params;
-      return [{ affectedRows: 1 }, []];
+      if (sql.startsWith('UPDATE notes')) {
+        values = params;
+        return [{ affectedRows: 1 }, []];
+      }
+      return [[{ id: 31, user_id: 17, title: 'Updated title', content: 'Updated content', category: 'Work', is_favorite: 0, is_deleted: 0 }], []];
     };
 
     const response = await request(app)
@@ -340,6 +426,61 @@ describe('Notes API', () => {
 
     expect(response.status).to.equal(500);
     expect(response.body.message).to.equal('Internal server error');
+  });
+
+  it('toggles a note favorite for the authenticated user', async () => {
+    let callCount = 0;
+    db.execute = async () => {
+      callCount += 1;
+      if (callCount === 1) return [[{ is_favorite: 0 }], []];
+      if (callCount === 2) return [{ affectedRows: 1 }, []];
+      return [[{ id: 31, user_id: 17, title: 'Test', content: '', category: 'Work', is_favorite: 1, is_deleted: 0 }], []];
+    };
+
+    const response = await request(app)
+      .patch('/api/notes/31/favorite')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).to.equal(200);
+    expect(response.body.note.isFavorite).to.equal(true);
+  });
+
+  it('moves a note to trash and restores it', async () => {
+    let callCount = 0;
+    db.execute = async (sql) => {
+      callCount += 1;
+      if (callCount === 1) return [{ affectedRows: 1 }, []];
+      if (callCount === 2) return [[{ id: 31, user_id: 17, title: 'Test', content: '', category: 'Work', is_favorite: 0, is_deleted: 1, deleted_at: '2026-12-13' }], []];
+      if (sql.includes('is_deleted = 0')) return [{ affectedRows: 1 }, []];
+      return [[{ id: 31, user_id: 17, title: 'Test', content: '', category: 'Work', is_favorite: 0, is_deleted: 0, deleted_at: null }], []];
+    };
+
+    const trashed = await request(app)
+      .patch('/api/notes/31/trash')
+      .set('Authorization', `Bearer ${token}`);
+    const restored = await request(app)
+      .patch('/api/notes/31/restore')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(trashed.status).to.equal(200);
+    expect(trashed.body.note.isDeleted).to.equal(true);
+    expect(restored.status).to.equal(200);
+    expect(restored.body.note.isDeleted).to.equal(false);
+  });
+
+  it('empties trash for only the authenticated user', async () => {
+    let values;
+    db.execute = async (sql, params) => {
+      values = params;
+      return [{ affectedRows: 2 }, []];
+    };
+
+    const response = await request(app)
+      .delete('/api/notes/trash')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).to.equal(200);
+    expect(values).to.deep.equal([17]);
   });
 
   it('deletes a note scoped to the authenticated user', async () => {

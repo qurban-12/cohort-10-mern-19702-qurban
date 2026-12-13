@@ -1,183 +1,139 @@
-import { beforeEach, describe, expect, test } from '@jest/globals';
-import { authService, DEMO_CREDENTIALS } from '../src/services/authService';
+import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { authService } from '../src/services/authService';
 
-const USERS_STORAGE_KEY = 'folionote_users_v1';
-const SESSION_STORAGE_KEY = 'folionote_session_v1';
+const TOKEN_KEY = 'notes_app_token_v1';
+const originalFetch = globalThis.fetch;
 
-describe('authService', () => {
+function response(body, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  };
+}
+
+describe('authService API integration', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    globalThis.fetch = jest.fn();
   });
 
-  test('returns null when there is no active session', () => {
-    expect(authService.getCurrentSession()).toBeNull();
+  afterEach(() => {
+    if (originalFetch) globalThis.fetch = originalFetch;
+    else delete globalThis.fetch;
   });
 
-  test('reads a persistent session before a temporary session', () => {
-    const persistentUser = { id: 'persistent-user' };
-    const temporaryUser = { id: 'temporary-user' };
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(persistentUser));
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(temporaryUser));
-
-    expect(authService.getCurrentSession()).toEqual(persistentUser);
+  test('returns null and does not request profile without a token', async () => {
+    await expect(authService.getCurrentSession()).resolves.toBeNull();
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
-  test('reads a temporary session when no persistent session exists', () => {
-    const user = { id: 'temporary-user' };
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
+  test('verifies a persistent token through the profile API', async () => {
+    localStorage.setItem(TOKEN_KEY, 'persistent-token');
+    globalThis.fetch.mockResolvedValue(response({
+      user: { id: 8, name: 'Qurban Ali', email: 'qurban@example.com' },
+    }));
 
-    expect(authService.getCurrentSession()).toEqual(user);
+    await expect(authService.getCurrentSession()).resolves.toMatchObject({
+      id: 8,
+      fullName: 'Qurban Ali',
+      email: 'qurban@example.com',
+    });
   });
 
-  test('returns null for malformed session JSON', () => {
-    localStorage.setItem(SESSION_STORAGE_KEY, '{invalid');
+  test('clears an expired token after 401 session verification', async () => {
+    localStorage.setItem(TOKEN_KEY, 'expired-token');
+    globalThis.fetch.mockResolvedValue(response({ message: 'Expired' }, 401));
 
-    expect(authService.getCurrentSession()).toBeNull();
+    await expect(authService.getCurrentSession()).resolves.toBeNull();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
   });
 
-  test('logs in the demo user without returning the password', async () => {
+  test('logs in and stores only the JWT in local storage', async () => {
+    globalThis.fetch.mockResolvedValue(response({
+      token: 'jwt-token',
+      user: { id: 8, name: 'Qurban Ali', email: 'qurban@example.com' },
+    }));
+
     const user = await authService.login({
-      ...DEMO_CREDENTIALS,
+      email: 'qurban@example.com',
+      password: 'Password123',
       rememberMe: true,
     });
 
-    expect(user.email).toBe(DEMO_CREDENTIALS.email);
+    expect(user.fullName).toBe('Qurban Ali');
     expect(user).not.toHaveProperty('password');
-    expect(JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY))).toEqual(user);
-    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(TOKEN_KEY)).toBe('jwt-token');
   });
 
-  test('matches login emails without case sensitivity', async () => {
-    const user = await authService.login({
-      email: DEMO_CREDENTIALS.email.toUpperCase(),
-      password: DEMO_CREDENTIALS.password,
+  test('stores login JWT in session storage when Remember Me is false', async () => {
+    globalThis.fetch.mockResolvedValue(response({
+      token: 'temporary-token',
+      user: { id: 8, name: 'Qurban Ali', email: 'qurban@example.com' },
+    }));
+
+    await authService.login({
+      email: 'qurban@example.com',
+      password: 'Password123',
       rememberMe: false,
     });
 
-    expect(user.email).toBe(DEMO_CREDENTIALS.email);
-    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).not.toBeNull();
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe('temporary-token');
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
   });
 
-  test('rejects invalid login credentials', async () => {
-    await expect(
-      authService.login({ email: 'unknown@example.com', password: 'bad' })
-    ).rejects.toThrow('Invalid email or password.');
+  test('surfaces API login errors', async () => {
+    globalThis.fetch.mockResolvedValue(response({ message: 'Invalid credentials' }, 401));
+
+    await expect(authService.login({
+      email: 'qurban@example.com',
+      password: 'bad',
+    })).rejects.toThrow('Invalid credentials');
   });
 
-  test('creates an account and starts a persistent session', async () => {
+  test('registers through the API and stores the returned JWT', async () => {
+    globalThis.fetch.mockResolvedValue(response({
+      token: 'signup-token',
+      user: { id: 9, name: 'Sam Example', email: 'sam@example.com' },
+    }, 201));
+
     const user = await authService.signup({
-      fullName: '  Sam Example  ',
-      email: ' SAM@EXAMPLE.COM ',
+      fullName: 'Sam Example',
+      email: 'sam@example.com',
       password: 'Password123',
+      confirmPassword: 'Password123',
     });
-    const storedUsers = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY));
 
     expect(user.fullName).toBe('Sam Example');
-    expect(user.email).toBe('sam@example.com');
     expect(user).not.toHaveProperty('password');
-    expect(storedUsers.find((record) => record.id === user.id).password)
-      .toBe('Password123');
-    expect(JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY))).toEqual(user);
+    expect(localStorage.getItem(TOKEN_KEY)).toBe('signup-token');
   });
 
-  test('rejects duplicate signup emails regardless of case', async () => {
-    await authService.signup({
-      fullName: 'Sam Example',
-      email: 'sam@example.com',
-      password: 'Password123',
+  test('updates profile through the authenticated API', async () => {
+    localStorage.setItem(TOKEN_KEY, 'profile-token');
+    globalThis.fetch.mockResolvedValue(response({
+      user: { id: 8, name: 'Qurban Updated', email: 'qurban@example.com', role: 'Engineer', bio: 'Notes' },
+    }));
+
+    const user = await authService.updateProfile({
+      fullName: 'Qurban Updated',
+      email: 'qurban@example.com',
+      role: 'Engineer',
+      bio: 'Notes',
+      avatar: '',
     });
 
-    await expect(
-      authService.signup({
-        fullName: 'Another User',
-        email: 'SAM@example.com',
-        password: 'Password456',
-      })
-    ).rejects.toThrow('An account with this email address already exists.');
+    expect(user.fullName).toBe('Qurban Updated');
   });
 
-  test('falls back to the demo account when stored users are malformed', async () => {
-    localStorage.setItem(USERS_STORAGE_KEY, '{invalid');
-
-    const user = await authService.login({
-      email: DEMO_CREDENTIALS.email,
-      password: DEMO_CREDENTIALS.password,
-      rememberMe: true,
-    });
-
-    expect(user.id).toBe('user_demo_01');
-  });
-
-  test('updates profile fields and retains omitted values', async () => {
-    const originalUser = await authService.login({
-      ...DEMO_CREDENTIALS,
-      rememberMe: true,
-    });
-
-    const updatedUser = await authService.updateProfile(originalUser.id, {
-      fullName: '  Alex Updated  ',
-      email: ' UPDATED@EXAMPLE.COM ',
-      role: '  Engineer  ',
-    });
-
-    expect(updatedUser.fullName).toBe('Alex Updated');
-    expect(updatedUser.email).toBe('updated@example.com');
-    expect(updatedUser.role).toBe('Engineer');
-    expect(updatedUser.bio).toBe(originalUser.bio);
-    expect(updatedUser.avatar).toBe(originalUser.avatar);
-    expect(updatedUser).not.toHaveProperty('password');
-    expect(JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY)))
-      .toEqual(updatedUser);
-  });
-
-  test('keeps an updated session temporary after a non-remembered login', async () => {
-    const user = await authService.login({
-      ...DEMO_CREDENTIALS,
-      rememberMe: false,
-    });
-
-    await authService.updateProfile(user.id, {
-      fullName: user.fullName,
-      email: user.email,
-    });
-
-    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).not.toBeNull();
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
-  });
-
-  test('rejects a profile email already used by another account', async () => {
-    const user = await authService.signup({
-      fullName: 'Sam Example',
-      email: 'sam@example.com',
-      password: 'Password123',
-    });
-
-    await expect(
-      authService.updateProfile('user_demo_01', {
-        fullName: 'Alex Morgan',
-        email: user.email,
-      })
-    ).rejects.toThrow('Another account is already using this email address.');
-  });
-
-  test('rejects profile updates for a missing account', async () => {
-    await expect(
-      authService.updateProfile('missing-user', {
-        fullName: 'Missing User',
-        email: 'missing@example.com',
-      })
-    ).rejects.toThrow('User account not found.');
-  });
-
-  test('clears persistent and temporary sessions on logout', async () => {
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: 'local' }));
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: 'session' }));
+  test('logout clears both token locations', async () => {
+    localStorage.setItem(TOKEN_KEY, 'jwt-a');
+    sessionStorage.setItem(TOKEN_KEY, 'jwt-b');
 
     await authService.logout();
 
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
-    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull();
   });
 });

@@ -340,7 +340,7 @@ export function Profile() {
             </div>
             <div className="py-3.5 flex items-center justify-between gap-4">
               <dt className="text-[#64748B]">Storage mode</dt>
-              <dd className="text-[#1E293B]">Browser LocalStorage</dd>
+              <dd className="text-[#1E293B]">MySQL + JWT</dd>
             </div>
           </dl>
         </section>

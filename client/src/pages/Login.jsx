@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { KeyRound, Mail, X } from 'lucide-react';
+import { Mail, X } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Logo } from '../components/Logo';
 import { PasswordField } from '../components/PasswordField';
 import { useAuth } from '../context/useAuth';
-import { DEMO_CREDENTIALS } from '../services/authService';
 import { validateLoginForm } from '../utils/validation';
 
 export function Login() {
@@ -50,12 +49,6 @@ export function Login() {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleUseDemo = () => {
-    setEmail(DEMO_CREDENTIALS.email);
-    setPassword(DEMO_CREDENTIALS.password);
-    setErrors({});
   };
 
   const handleForgotSubmit = (e) => {
@@ -201,14 +194,6 @@ export function Login() {
                   <span>Remember me</span>
                 </label>
 
-                <button
-                  type="button"
-                  onClick={handleUseDemo}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#6366F1] transition-colors cursor-pointer"
-                >
-                  <KeyRound className="w-3.5 h-3.5" />
-                  <span>Use demo account</span>
-                </button>
               </div>
 
               <button
