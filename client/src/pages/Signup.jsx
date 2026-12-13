@@ -43,7 +43,7 @@ export function Signup() {
     setIsSubmitting(true);
     try {
       await signup({ fullName, email, password, confirmPassword });
-      navigate('/dashboard', { replace: true });
+      await navigate('/dashboard', { replace: true });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Unable to create account.';

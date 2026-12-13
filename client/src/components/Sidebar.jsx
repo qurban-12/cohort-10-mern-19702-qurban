@@ -22,7 +22,7 @@ export function Sidebar({ isOpen, onClose }) {
     void logout()
       .then(() => {
         onClose();
-        navigate('/login');
+        return navigate('/login');
       })
       .catch((error) => {
         toast.error(error instanceof Error ? error.message : 'Unable to log out.');

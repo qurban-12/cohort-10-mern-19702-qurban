@@ -112,7 +112,7 @@ export function Favorites() {
                 setSearchQuery('');
                 setSelectedCategory('All');
               } else {
-                navigate('/notes');
+                void navigate('/notes');
               }
             }}
           />

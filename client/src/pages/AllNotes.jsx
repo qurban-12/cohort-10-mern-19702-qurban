@@ -118,7 +118,7 @@ export function AllNotes() {
                 setSearchQuery('');
                 setSelectedCategory('All');
               } else {
-                navigate('/notes/new');
+                void navigate('/notes/new');
               }
             }}
           />

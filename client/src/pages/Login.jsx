@@ -40,7 +40,7 @@ export function Login() {
     try {
       await login({ email, password, rememberMe });
       const redirectTo = location.state?.from?.pathname || '/dashboard';
-      navigate(redirectTo, { replace: true });
+      await navigate(redirectTo, { replace: true });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Unable to sign in. Please try again.';

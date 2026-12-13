@@ -25,7 +25,7 @@ export function NoteEditorPage() {
       } else if (existingNote) {
         await updateNote(existingNote.id, payload);
       }
-      navigate('/notes');
+      await navigate('/notes');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to save note.';
       toast.error(msg);
