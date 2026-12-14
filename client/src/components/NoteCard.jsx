@@ -165,14 +165,6 @@ export function NoteCard({
           <span className="font-display text-base font-semibold text-[#1E293B] leading-snug line-clamp-2">
             {note.title}
           </span>
-          {!isTrash && (
-            <span
-              aria-hidden="true"
-              className="p-1.5 rounded-lg shrink-0 text-slate-400"
-            >
-              <Star className="w-4 h-4" />
-            </span>
-          )}
         </span>
 
         <span className="block mt-2.5 text-sm text-[#64748B] leading-relaxed line-clamp-3">

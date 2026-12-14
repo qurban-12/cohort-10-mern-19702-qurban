@@ -104,7 +104,7 @@ export function NotesProvider({ children }) {
   }, [activeNotes, favoriteNotes, deletedNotes, currentTime]);
 
   const getNoteById = useCallback(
-    (noteId) => notes.find((n) => n.id === noteId),
+    (noteId) => notes.find((n) => String(n.id) === String(noteId)),
     [notes]
   );
 
@@ -125,7 +125,9 @@ export function NotesProvider({ children }) {
       if (!user) throw new Error('Authentication required.');
 
       const updated = await noteService.updateNote(user.id, noteId, updates);
-      setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
+      setNotes((prev) => prev.map((n) => (
+        String(n.id) === String(noteId) ? updated : n
+      )));
       toast.success('Note updated.');
       return updated;
     },
@@ -137,7 +139,9 @@ export function NotesProvider({ children }) {
       if (!user) return;
 
       const updated = await noteService.toggleFavorite(user.id, noteId);
-      setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
+      setNotes((prev) => prev.map((n) => (
+        String(n.id) === String(noteId) ? updated : n
+      )));
 
       toast.info(
         updated.isFavorite ? 'Added to favorites.' : 'Removed from favorites.'
@@ -151,7 +155,9 @@ export function NotesProvider({ children }) {
       if (!user) return;
 
       const updated = await noteService.softDeleteNote(user.id, noteId);
-      setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
+      setNotes((prev) => prev.map((n) => (
+        String(n.id) === String(noteId) ? updated : n
+      )));
       toast.info('Note moved to Recently Deleted.');
     },
     [user]
@@ -162,7 +168,9 @@ export function NotesProvider({ children }) {
       if (!user) return;
 
       const updated = await noteService.restoreNote(user.id, noteId);
-      setNotes((prev) => prev.map((n) => (n.id === noteId ? updated : n)));
+      setNotes((prev) => prev.map((n) => (
+        String(n.id) === String(noteId) ? updated : n
+      )));
       toast.success('Note restored.');
     },
     [user]
@@ -172,20 +180,43 @@ export function NotesProvider({ children }) {
     async (noteId) => {
       if (!user) return;
 
-      await noteService.permanentlyDeleteNote(user.id, noteId);
-      setNotes((prev) => prev.filter((n) => n.id !== noteId));
-      toast.info('Note permanently deleted.');
+      try {
+        await noteService.permanentlyDeleteNote(user.id, noteId);
+        setNotes((prev) => prev.filter((n) => (
+          String(n.id) !== String(noteId)
+        )));
+        toast.info('Note permanently deleted.');
+      } catch (error) {
+        if (error?.status === 404) {
+          setNotes((prev) => prev.filter((n) => (
+            String(n.id) !== String(noteId)
+          )));
+          await refreshNotes();
+          toast.info('That note no longer exists and was removed.');
+          return;
+        }
+        toast.error(error?.message || 'Unable to delete the note.');
+      }
     },
-    [user]
+    [refreshNotes, user]
   );
 
   const emptyTrash = useCallback(async () => {
     if (!user) return;
 
-    await noteService.emptyTrash(user.id);
-    setNotes((prev) => prev.filter((n) => !n.isDeleted));
-    toast.info('Trash emptied.');
-  }, [user]);
+    try {
+      await noteService.emptyTrash(user.id);
+      setNotes((prev) => prev.filter((n) => !n.isDeleted));
+      toast.info('Trash emptied.');
+    } catch (error) {
+      if (error?.status === 404) {
+        await refreshNotes();
+        toast.info('Trash is already empty.');
+        return;
+      }
+      toast.error(error?.message || 'Unable to empty trash.');
+    }
+  }, [refreshNotes, user]);
 
   const filterAndSortNotes = useCallback((sourceNotes, options) => {
     const normalizedQuery = (options.searchQuery || '').trim().toLowerCase();
@@ -248,3 +279,4 @@ export function NotesProvider({ children }) {
     </NotesContext.Provider>
   );
 }
+

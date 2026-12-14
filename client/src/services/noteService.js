@@ -55,11 +55,13 @@ export const noteService = {
     return response.note;
   },
 
-  async permanentlyDeleteNote(noteId) {
+  async permanentlyDeleteNote(_userId, noteId) {
+    void _userId;
     await apiRequest(`/notes/${noteId}`, { method: 'DELETE' });
   },
 
-  async emptyTrash() {
+  async emptyTrash(_userId) {
+    void _userId;
     await apiRequest('/notes/trash', { method: 'DELETE' });
   },
 };

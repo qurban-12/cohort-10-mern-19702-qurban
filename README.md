@@ -33,7 +33,9 @@ npm install
 npm run dev
 ```
 
-Configure `server/.env` with `PORT`, `DB_PASSWORD`, and `JWT_SECRET`. The server runs at `http://localhost:5000`.
+Configure `server/.env` using `.env.example` as the template. Set `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `CLIENT_URL`, and `LOG_LEVEL`. The server runs at `http://localhost:5000`. Never commit the real `.env` file.
+
+Before starting the server for the first time, create/import `server/database/schema.sql`. If the database already has the original `users` and `notes` tables, apply `server/database/migrations/001_add_profile_and_note_metadata.sql` instead. The migration preserves existing rows.
 
 ## Client
 
@@ -59,4 +61,17 @@ npm run lint
 npm run build
 ```
 
-Authentication uses JWT tokens. Browser storage contains the token, not passwords or user account records.
+Authentication uses JWT tokens. Browser storage contains the token only, never passwords or account records.
+
+## Manual verification
+
+1. Register a new account.
+2. Log in and confirm the dashboard appears.
+3. Create, edit, favorite, soft-delete, restore, and permanently delete notes.
+4. Search and filter notes.
+5. Update the profile and log out.
+6. Log in as another account and confirm only that account's notes are visible.
+
+## Submission evidence
+
+Keep the GitHub repository link, screenshots of signup/login/dashboard/editor/profile, SonarQube quality gate, and a screenshot of the MySQL tables for submission documentation.

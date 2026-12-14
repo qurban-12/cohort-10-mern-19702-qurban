@@ -107,8 +107,8 @@ describe('noteService API integration', () => {
   test('permanently deletes a note and empties trash through the API', async () => {
     globalThis.fetch.mockResolvedValue(jsonResponse({ success: true }));
 
-    await noteService.permanentlyDeleteNote(5);
-    await noteService.emptyTrash();
+    await noteService.permanentlyDeleteNote('ignored', 5);
+    await noteService.emptyTrash('ignored');
 
     expect(globalThis.fetch).toHaveBeenNthCalledWith(1, '/api/notes/5', expect.objectContaining({
       method: 'DELETE',

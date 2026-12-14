@@ -228,6 +228,29 @@ describe('NotesContext', () => {
     expect(result.current.deletedNotes).toEqual([]);
   });
 
+  test('removes a stale deleted note and refreshes after permanent-delete 404', async () => {
+    const notes = createNotes();
+    const numericStaleNote = { ...notes[2], id: 4 };
+    const getNotes = jest.spyOn(noteService, 'getNotes')
+      .mockResolvedValueOnce([numericStaleNote])
+      .mockResolvedValueOnce([]);
+    const error = new Error('Note not found');
+    error.status = 404;
+    jest.spyOn(noteService, 'permanentlyDeleteNote').mockRejectedValue(error);
+    const toastInfo = jest.spyOn(toast, 'info').mockImplementation(() => {});
+    const { result } = renderHook(() => useNotes(), { wrapper: createWrapper() });
+
+    await waitFor(() => expect(result.current.notes).toEqual([numericStaleNote]));
+
+    await act(async () => {
+      await result.current.permanentlyDeleteNote('4');
+    });
+
+    expect(getNotes).toHaveBeenCalledTimes(2);
+    expect(result.current.notes).toEqual([]);
+    expect(toastInfo).toHaveBeenCalledWith('That note no longer exists and was removed.');
+  });
+
   test('rejects create and update when there is no authenticated user', async () => {
     const { result } = renderHook(() => useNotes(), { wrapper: createWrapper(null) });
 
