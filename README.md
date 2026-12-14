@@ -35,7 +35,7 @@ npm run dev
 
 Configure `server/.env` using `.env.example` as the template. Set `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `CLIENT_URL`, and `LOG_LEVEL`. The server runs at `http://localhost:5000`. Never commit the real `.env` file.
 
-Before starting the server for the first time, create/import `server/database/schema.sql`. If the database already has the original `users` and `notes` tables, apply `server/database/migrations/001_add_profile_and_note_metadata.sql` instead. The migration preserves existing rows.
+Before starting the server for the first time, create/import `server/database/schema.sql`. The base schema includes the profile and note metadata columns used by the application. If the database was already created from the original schema, apply `server/database/migrations/001_add_profile_and_note_metadata.sql` once instead of recreating or replacing existing tables. The migration preserves existing rows.
 
 ## Client
 
