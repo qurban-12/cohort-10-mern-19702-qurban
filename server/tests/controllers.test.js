@@ -40,6 +40,42 @@ describe('Authentication API', () => {
     expect(response.body.message).to.equal('All fields are required');
   });
 
+  it('rejects a password below the minimum length', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Qurban', email: 'qurban@example.com', password: 'Pass1' });
+
+    expect(response.status).to.equal(400);
+    expect(response.body.message).to.equal('Password must be at least 8 characters.');
+  });
+
+  it('rejects a password without an uppercase letter', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Qurban', email: 'qurban@example.com', password: 'password123' });
+
+    expect(response.status).to.equal(400);
+    expect(response.body.message).to.equal('Password must include at least one uppercase letter.');
+  });
+
+  it('rejects a password without a lowercase letter', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Qurban', email: 'qurban@example.com', password: 'PASSWORD123' });
+
+    expect(response.status).to.equal(400);
+    expect(response.body.message).to.equal('Password must include at least one lowercase letter.');
+  });
+
+  it('rejects a password without a number', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Qurban', email: 'qurban@example.com', password: 'Password' });
+
+    expect(response.status).to.equal(400);
+    expect(response.body.message).to.equal('Password must include at least one number.');
+  });
+
   it('rejects registration when the email already exists', async () => {
     db.execute = async () => [[{ id: 1 }], []];
 

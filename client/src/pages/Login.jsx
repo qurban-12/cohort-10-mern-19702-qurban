@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Mail, X } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Logo } from '../components/Logo';
@@ -18,9 +17,6 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [showForgotModal, setShowForgotModal] = useState(false);
-  const [resetEmail, setResetEmail] = useState('');
 
   if (isAuthenticated) {
     const redirectTo = location.state?.from?.pathname || '/dashboard';
@@ -49,19 +45,6 @@ export function Login() {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleForgotSubmit = (e) => {
-    e.preventDefault();
-    if (!resetEmail.trim()) {
-      toast.error('Please enter your email address.');
-      return;
-    }
-    toast.info(
-      `Password reset instructions would be sent to ${resetEmail.trim()} in production.`
-    );
-    setResetEmail('');
-    setShowForgotModal(false);
   };
 
   return (
@@ -172,15 +155,6 @@ export function Login() {
                   if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
                 }}
                 onToggleVisibility={() => setShowPassword((prev) => !prev)}
-                labelAction={(
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotModal(true)}
-                    className="text-xs font-medium text-[#6366F1] hover:text-indigo-700 transition-colors cursor-pointer"
-                  >
-                    Forgot password?
-                  </button>
-                )}
               />
 
               <div className="flex items-center justify-between pt-1">
@@ -218,77 +192,6 @@ export function Login() {
         </div>
       </div>
 
-      {/* Forgot Password Modal (UI Only) */}
-      {showForgotModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="forgot-password-title"
-        >
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-lg p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3
-                  id="forgot-password-title"
-                  className="font-display text-base font-semibold text-[#1E293B]"
-                >
-                  Reset your password
-                </h3>
-                <p className="mt-1 text-sm text-[#64748B]">
-                  Enter your account email and we&apos;ll simulate sending a recovery link.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowForgotModal(false)}
-                aria-label="Close modal"
-                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#1E293B] hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleForgotSubmit} className="mt-5 space-y-4">
-              <div>
-                <label
-                  htmlFor="reset-email"
-                  className="block text-sm font-medium text-[#1E293B] mb-1.5"
-                >
-                  Email address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    id="reset-email"
-                    type="email"
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    className="w-full pl-9 pr-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#6366F1]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowForgotModal(false)}
-                  className="px-4 py-2 text-sm font-medium text-[#1E293B] bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#6366F1] hover:bg-indigo-600 rounded-lg"
-                >
-                  Send Reset Link
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

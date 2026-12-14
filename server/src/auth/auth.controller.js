@@ -3,6 +3,7 @@ import db from '../config/db.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import logger from '../utils/logger.js';
+import { getPasswordValidationError } from '../utils/password.js';
 
 // Register a new user
 function toPublicUser(row) {
@@ -28,6 +29,14 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'All fields are required'
+      });
+    }
+
+    const passwordError = getPasswordValidationError(password);
+    if (passwordError) {
+      return res.status(400).json({
+        success: false,
+        message: passwordError
       });
     }
 

@@ -377,6 +377,14 @@ describe('HTML Utility', () => {
     expect(stripHtml(null)).toBe('');
   });
 
+  it('does not preserve event-handler or unsafe-link markup in card previews', () => {
+    const preview = stripHtml('<img src=x onerror="alert(1)"><a href="javascript:alert(1)">Unsafe link</a>');
+
+    expect(preview).toBe('Unsafe link');
+    expect(preview).not.toContain('onerror');
+    expect(preview).not.toContain('javascript:');
+  });
+
   it('uses fallback HTML stripping when DOMParser is unavailable', () => {
     const originalDOMParser = globalThis.DOMParser;
 

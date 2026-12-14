@@ -27,12 +27,26 @@ describe('Notes App API', () => {
     });
   });
 
-  // Unknown route test
-  describe('GET /unknown-route', () => {
-    it('should return 404 for an unknown route', async () => {
-      const response = await request(app).get('/unknown-route');
+  // Unknown API route tests
+  describe('Unknown API routes', () => {
+    it('returns JSON 404 for an unknown GET API route', async () => {
+      const response = await request(app).get('/api/unknown');
 
       expect(response.status).to.equal(404);
+      expect(response.body).to.deep.equal({
+        success: false,
+        message: 'API endpoint not found'
+      });
+    });
+
+    it('returns JSON 404 for an unknown POST API route', async () => {
+      const response = await request(app).post('/api/unknown').send({});
+
+      expect(response.status).to.equal(404);
+      expect(response.body).to.deep.equal({
+        success: false,
+        message: 'API endpoint not found'
+      });
     });
   });
 
